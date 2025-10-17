@@ -1,0 +1,140 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Inicializa a janela principal
+janela = tk.Tk()
+janela.title("Jogo da Velha")
+janela.resizable(False, False)
+
+# Variáveis globais
+jogador = "X"
+placar = {"X": 0, "O": 0}
+botoes = []
+tema_claro = True  # Estado inicial do tema
+
+# Função para verificar se há vencedor ou empate
+def verificar_vencedor():
+    combinacoes = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],  # Linhas
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],  # Colunas
+        [0, 4, 8], [2, 4, 6]              # Diagonais
+    ]
+
+    for c in combinacoes:
+        if botoes[c[0]]["text"] == botoes[c[1]]["text"] == botoes[c[2]]["text"] != "":
+            for i in c:
+                botoes[i].config(bg="lightgreen")
+            messagebox.showinfo("Vitória!", f"Jogador {botoes[c[0]]['text']} venceu!")
+            placar[botoes[c[0]]["text"]] += 1
+            atualizar_placar()
+            desabilitar_botoes()
+            return
+
+    # Verifica empate
+    if all(botao["text"] != "" for botao in botoes):
+        messagebox.showinfo("Empate!", "O jogo empatou!")
+        return
+
+# Função executada ao clicar em um botão do tabuleiro
+def clique(i):
+    global jogador
+    if botoes[i]["text"] == "":
+        botoes[i]["text"] = jogador
+        botoes[i].config(fg="blue" if jogador == "X" else "red")
+        verificar_vencedor()
+        jogador = "O" if jogador == "X" else "X"
+
+# Função para reiniciar o jogo
+def reiniciar_jogo():
+    global jogador
+    jogador = "X"
+    for botao in botoes:
+        botao.config(text="", state="normal", bg=botao_bg(), fg=botao_fg())
+
+# Função para desabilitar todos os botões após vitória
+def desabilitar_botoes():
+    for botao in botoes:
+        botao.config(state="disabled")
+
+# Função para atualizar o placar
+def atualizar_placar():
+    label_placar.config(text=f"Placar - X: {placar['X']} | O: {placar['O']}")
+
+# Função para zerar o placar
+def zerar_placar():
+    placar["X"] = 0
+    placar["O"] = 0
+    atualizar_placar()
+    reiniciar_jogo()
+
+# Função para exibir créditos
+def mostrar_creditos():
+    messagebox.showinfo("Créditos", "Desenvolvido por [Seu Nome ou Equipe]\nUsando Python + Tkinter")
+
+# Funções auxiliares de tema
+def botao_bg():
+    return "#ffffff" if tema_claro else "#555555"
+
+def botao_fg():
+    return "black" if tema_claro else "white"
+
+def fundo_janela():
+    return "#f0f0f0" if tema_claro else "#333333"
+
+# Função para mudar o tema
+def mudar_tema():
+    global tema_claro
+    tema_claro = not tema_claro
+
+    janela.config(bg=fundo_janela())
+    frame_tabuleiro.config(bg=fundo_janela())
+    frame_botoes.config(bg=fundo_janela())
+    label_placar.config(bg=fundo_janela(), fg=botao_fg())
+
+    for botao in botoes:
+        botao.config(bg=botao_bg(), fg=botao_fg())
+
+    for botao_extra in botoes_extra:
+        botao_extra.config(bg=botao_bg(), fg=botao_fg())
+
+# Interface gráfica
+frame_tabuleiro = tk.Frame(janela, bg=fundo_janela())
+frame_tabuleiro.pack()
+
+for i in range(9):
+    botao = tk.Button(frame_tabuleiro, text="", font=("Arial", 24), width=5, height=2,
+                      bg=botao_bg(), fg=botao_fg(), command=lambda i=i: clique(i))
+    botao.grid(row=i//3, column=i%3, padx=2, pady=2)
+    botoes.append(botao)
+
+# Placar
+label_placar = tk.Label(janela, text="Placar - X: 0 | O: 0", font=("Arial", 14), bg=fundo_janela(), fg=botao_fg())
+label_placar.pack(pady=10)
+
+# Botões extras
+frame_botoes = tk.Frame(janela, bg=fundo_janela())
+frame_botoes.pack(pady=5)
+
+botoes_extra = []
+
+botao_reiniciar = tk.Button(frame_botoes, text="Reiniciar", command=reiniciar_jogo, bg=botao_bg(), fg=botao_fg())
+botao_reiniciar.grid(row=0, column=0, padx=5)
+botoes_extra.append(botao_reiniciar)
+
+botao_zerar = tk.Button(frame_botoes, text="Zerar Placar", command=zerar_placar, bg=botao_bg(), fg=botao_fg())
+botao_zerar.grid(row=0, column=1, padx=5)
+botoes_extra.append(botao_zerar)
+
+botao_creditos = tk.Button(frame_botoes, text="Créditos", command=mostrar_creditos, bg=botao_bg(), fg=botao_fg())
+botao_creditos.grid(row=0, column=2, padx=5)
+botoes_extra.append(botao_creditos)
+
+botao_tema = tk.Button(frame_botoes, text="Mudar Tema", command=mudar_tema, bg=botao_bg(), fg=botao_fg())
+botao_tema.grid(row=0, column=3, padx=5)
+botoes_extra.append(botao_tema)
+
+# Define o fundo inicial da janela
+janela.config(bg=fundo_janela())
+
+# Inicia o loop do Tkinter
+janela.mainloop()
